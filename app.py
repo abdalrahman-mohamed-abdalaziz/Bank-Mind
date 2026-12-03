@@ -76,6 +76,9 @@ def load_bundle(path: str):
 
 def get_bundle(key: str):
     path = PATHS[key]
+    # Also accept the file uploaded directly into models/ or next to app.py.
+    options = [path, BASE_DIR / "models" / path.name, BASE_DIR / path.name]
+    path = next((p for p in options if p.exists()), path)
     if not path.exists():
         st.error(f"Model file not found: {path}")
         st.stop()
