@@ -54,25 +54,25 @@ div[data-testid="stForm"] {padding:26px;}
 .section {color:#D4AF37; font-weight:600; font-size:1rem; margin:10px 0 2px;
   padding-bottom:6px; border-bottom:1px solid rgba(212,175,55,.2);}
 div[data-testid="stFormSubmitButton"] button {width:100%;}
-@keyframes rise {from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
-.hero {animation:rise .7s ease both;}
 section[data-testid="stSidebar"] .stButton button {width:100%; justify-content:flex-start;
   padding:.75rem 1rem; border-radius:12px; background:rgba(18,26,46,.7) !important;
   border:1px solid rgba(212,175,55,.18) !important;}
 section[data-testid="stSidebar"] .stButton button * {color:#EDE9DF !important;}
-section[data-testid="stSidebar"] .stButton button:hover {transform:translateX(5px); border-color:#D4AF37 !important;}
+section[data-testid="stSidebar"] .stButton button:hover {border-color:#D4AF37 !important;}
 section[data-testid="stSidebar"] .stButton button[kind="primary"],
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
   background:linear-gradient(135deg,#F3D77A,#B8902A) !important;}
 section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
 section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] * {color:#0A0F1C !important;}
-.card {height:170px; padding:22px; border-radius:18px; margin-bottom:8px;
+.card {padding:22px 24px; border-radius:18px; margin:14px 0 8px;
   background:linear-gradient(150deg, rgba(212,175,55,.12), rgba(18,26,46,.9) 55%);
-  border:1px solid rgba(212,175,55,.28); animation:rise .7s ease both; transition:.25s;}
-.card:hover {transform:translateY(-6px); border-color:#F3D77A; box-shadow:0 16px 34px rgba(212,175,55,.18);}
+  border:1px solid rgba(212,175,55,.28); transition:border-color .12s;}
+.card:hover {border-color:#F3D77A;}
 .card .icon {font-size:2rem;}
 .card b {display:block; color:#F3E5B5; font-size:1.15rem; margin:8px 0 4px;}
-.card span {color:#B9C0D0; font-size:.9rem;}
+.card span {color:#B9C0D0; font-size:.95rem;}
+.card ul {margin:12px 0 0; padding-left:18px; color:#EDE9DF; font-size:.9rem;}
+.card em {color:#D4AF37; font-style:normal; font-weight:600;}
 </style>
 """
 
@@ -667,21 +667,46 @@ def go_to(page: str):
     st.session_state["page"] = page
 
 
+DETAILS = {  # name: (what you enter, what you get, model behind it)
+    "Customer Segmentation": ("Recency, number of transactions, total spent, average balance",
+                              "The customer group", "K-Means clustering"),
+    "Fraud Detection": ("Transaction type, amount, hour and balances",
+                        "Low, Medium or High risk", "Machine learning classifier plus safety rules"),
+    "Credit Scoring": ("Customer profile and the last 6 months of card payments",
+                       "Risk of defaulting on the next payment", "CatBoost"),
+    "Customer Churn": ("Personal and account details",
+                       "Whether the customer is likely to leave", "XGBoost"),
+    "Loan Default": ("Income, debts, credit lines and late payments",
+                     "Risk of serious delinquency within two years", "XGBoost"),
+}
+
+
 def home_page():
-    hero("Smarter banking decisions", "Five machine learning tools in one place. Pick one to begin.")
-    columns = st.columns(2)
+    hero("Welcome to BankMind AI", "Five machine learning tools that help understand customers and manage banking risk.")
+    section("How to use it")
+    st.markdown("Pick a tool, fill in the customer details, then read the result. "
+                "Most tools also accept a CSV file to score many customers at once.")
+    section("The models")
     for i, (name, (icon, text, _)) in enumerate(MODULES.items()):
-        with columns[i % 2]:
-            st.markdown(f'<div class="card" style="animation-delay:{i * 0.12}s"><div class="icon">{icon}</div>'
-                        f'<b>{name}</b><span>{text}</span></div>', unsafe_allow_html=True)
-            st.button(f"Open {name}", key=f"open_{i}", on_click=go_to, args=(name,),
-                      use_container_width=True)
+        inputs, output, model = DETAILS[name]
+        st.markdown(f'<div class="card"><div class="icon">{icon}</div><b>{name}</b><span>{text}</span>'
+                    f'<ul><li><em>You enter:</em> {inputs}</li><li><em>You get:</em> {output}</li>'
+                    f'<li><em>Model:</em> {model}</li></ul></div>', unsafe_allow_html=True)
+        st.button(f"Try {name}", key=f"open_{i}", on_click=go_to, args=(name,))
 
 
 PAGES = {"Home": home_page, **{name: item[2] for name, item in MODULES.items()}}
 ICONS = {"Home": "🏠", **{name: item[0] for name, item in MODULES.items()}}
 
 st.markdown(STYLE, unsafe_allow_html=True)
+for model_path in PATHS.values():
+    for option in (model_path, BASE_DIR / "models" / model_path.name, BASE_DIR / model_path.name):
+        if option.exists():
+            try:
+                load_bundle(str(option))
+            except Exception:
+                pass  # the module's own page reports the error
+            break
 st.sidebar.title("🏦 BankMind AI")
 choice = st.session_state.get("page", "Home")
 for name in PAGES:
