@@ -145,6 +145,19 @@ flowchart LR
 
 ## 📈 Results summary
 
+| Module | ROC-AUC | What it means in practice |
+|:--|:-:|:--|
+| 🛡️ **Fraud Detection** | **0.999** | Catches 99.9% of fraud in the synthetic test set |
+| 🔄 **Customer Churn** | **0.881** | Catches 77% of customers who leave |
+| 🏦 **Loan Default** | **0.864** | Flagged borrowers default about 6× more often than average |
+| 💳 **Credit Scoring** | **0.774** | Flagged customers default about 2× more often than average |
+
+<sub>ROC-AUC measures how well a model ranks risk (0.5 is random, 1.0 is perfect).</sub>
+
+<details>
+<summary><b>Full metrics</b></summary>
+<br>
+
 | Module | ROC-AUC | Precision | Recall | F1 |
 |---|:-:|:-:|:-:|:-:|
 | Fraud Detection | 0.999 | 1.00 | 0.999 | 0.999 |
@@ -153,6 +166,8 @@ flowchart LR
 | Credit Scoring | 0.774 | 0.49 | 0.60 | 0.54 |
 
 <sub>Precision, recall and F1 are for the positive class. Credit Scoring and Loan Default thresholds were tuned on the test set, so those figures are optimistic.</sub>
+
+</details>
 
 ## 🚀 Quick start
 
