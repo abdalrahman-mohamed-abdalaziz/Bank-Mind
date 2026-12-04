@@ -12,28 +12,40 @@
 
 <p align="center"><b>Five machine learning solutions for banking, in one elegant web app.</b></p>
 
+<p align="center">
+  <a href="#-modules">Modules</a> •
+  <a href="#-app-experience">Experience</a> •
+  <a href="#-under-the-hood">Under the hood</a> •
+  <a href="#-quick-start">Quick start</a>
+</p>
+
 ---
 
 ## 📌 Overview
 
-**BankMind AI** is an end-to-end machine learning project for banking. It covers the full path for five problems: data cleaning, feature engineering, model comparison, evaluation, and deployment in one **Streamlit** web app.
+**BankMind AI** is an end-to-end machine learning project that takes five banking problems from raw data to a live **Streamlit** app.
 
 ## ✨ Modules
 
-| | Module | Question it answers | Final model |
-|:-:|---|---|---|
-| 👥 | **Customer Segmentation** | Which group does this customer belong to? | K-Means (K=3) |
+<div align="center">
+
+| | Module | Question it answers | Model |
+|:-:|:--|:--|:--|
+| 👥 | **Customer Segmentation** | Which group is this customer in? | K-Means |
 | 🛡️ | **Fraud Detection** | Is this transaction suspicious? | XGBoost + safety rules |
-| 💳 | **Credit Scoring** | Will the card holder default on the next payment? | CatBoost |
-| 🔄 | **Customer Churn** | Is the customer likely to leave? | Weighted XGBoost |
-| 🏦 | **Loan Default** | Serious delinquency within two years? | Weighted XGBoost |
+| 💳 | **Credit Scoring** | Will the next card payment be missed? | CatBoost |
+| 🔄 | **Customer Churn** | Is the customer likely to leave? | XGBoost |
+| 🏦 | **Loan Default** | Serious delinquency within two years? | XGBoost |
 
-## 🖥️ App features
+</div>
 
-- Home page with a card for every tool, and an About page in English and Arabic
-- Single-customer prediction for every module
-- Batch CSV scoring with downloadable results (all modules except Fraud Detection)
-- Custom dark and gold theme
+## 🎨 App experience
+
+- 🏠 Home page with a card for every tool
+- ℹ️ About page in **English** and **Arabic**
+- 👤 Instant prediction for a single customer
+- 📁 Batch CSV scoring with downloadable results (all tools except Fraud Detection)
+- 🌙 Custom dark and gold design
 
 ## 🧭 How it works
 
@@ -45,43 +57,62 @@ flowchart LR
     linkStyle default stroke:#D4AF37,stroke-width:2px
 ```
 
-## 🔬 Module details
+## 🔬 Under the hood
 
-### 👥 Customer Segmentation
-- **Data:** 1,048,567 bank transactions, turned into profiles for 837,435 customers
-- **Cleaning:** removed missing values, invalid gender and birth dates, non-positive amounts, and ages outside 18 to 100
-- **Features:** Recency, Frequency, Monetary, Average Balance (Age and Gender are excluded)
-- **Pipeline:** log transform → standard scaling → K-Means
-- **Compared:** K-Means and DBSCAN
-- **Segments:** Affluent / High-Balance, Loyal / Active Spenders, Standard / Entry-Level
+<sub>Click a module to open it.</sub>
 
-> The segments overlap, so treat them as broad business groups.
+<details>
+<summary><b>👥 Customer Segmentation</b> · <i>who are our customers?</i></summary>
+<br>
 
-### 🛡️ Fraud Detection
-- **Data:** PaySim synthetic transactions: 6,362,620 rows, 8,213 fraud (0.129%)
-- **Split:** chronological (train, validation, test), keeping the real class balance
-- **Engineered features:** balance errors, amount-to-balance ratio, account-emptied flag, hour of day
-- **Threshold:** 0.1107, chosen on validation data using F2
-- **Safety rules:** can only raise the risk level, for near-total drains and unusual cash-in, payment or debit activity
+- **Data:** over 1 million bank transactions, summarised into 837K+ customer profiles
+- **Features:** recency, frequency, spending and average balance
+- **Approach:** compared K-Means and DBSCAN, then built a K-Means pipeline
+- **Segments:** High-Balance, Loyal / Active, and Entry-Level (broad groups that can overlap)
 
-### 💳 Credit Scoring
-- **Data:** 30,000 credit card customers with 6 months of repayment history
-- **Cleaning:** removed duplicates, grouped undocumented categories, clipped extreme amounts
-- **Compared:** XGBoost and CatBoost
-- **Final:** CatBoost with clipping and scaling, threshold 0.25
+</details>
 
-### 🔄 Customer Churn
-- **Data:** 165,034 customers, about 21% churned
+<details>
+<summary><b>🛡️ Fraud Detection</b> · <i>is this transaction safe?</i></summary>
+<br>
+
+- **Data:** 6.3M+ synthetic PaySim transactions
+- **Features:** balance changes, amount-to-balance ratio, emptied account, hour of day
+- **Approach:** time-based data split with XGBoost
+- **Extra:** transparent safety rules that can raise the risk level
+
+</details>
+
+<details>
+<summary><b>💳 Credit Scoring</b> · <i>will the card holder pay?</i></summary>
+<br>
+
+- **Data:** 30K credit card customers with six months of payment history
+- **Preparation:** removed duplicates, grouped rare categories, limited extreme values
+- **Approach:** compared XGBoost and CatBoost, then chose CatBoost
+
+</details>
+
+<details>
+<summary><b>🔄 Customer Churn</b> · <i>who may leave?</i></summary>
+<br>
+
+- **Data:** 165K+ bank customers
 - **Compared:** Logistic Regression, Decision Tree, Random Forest, KNN, XGBoost, LightGBM, CatBoost
-- **Imbalance:** tried class weights and SMOTE
-- **Final:** XGBoost with `scale_pos_weight=4`, favouring recall, threshold 0.50
+- **Approach:** weighted XGBoost to catch more of the customers who leave
 
-### 🏦 Loan Default
-- **Data:** 150,000 borrowers (149,391 after removing duplicates), about 6.7% defaulted
-- **Cleaning:** median imputation, fixed error codes 96/98 and age outliers, capped ratios
-- **Engineered features:** missing-income flag, total late payments
+</details>
+
+<details>
+<summary><b>🏦 Loan Default</b> · <i>who may fall behind?</i></summary>
+<br>
+
+- **Data:** 150K borrowers
+- **Preparation:** filled missing values, fixed error codes and outliers
 - **Compared:** Logistic Regression, XGBoost, AdaBoost, undersampling, SMOTE
-- **Final:** class-weighted XGBoost, threshold 0.80
+- **Approach:** weighted XGBoost
+
+</details>
 
 ## 🚀 Quick start
 
@@ -115,17 +146,14 @@ The app also finds model files placed directly in `models/` or next to `app.py`.
 
 Python · Pandas · NumPy · scikit-learn · XGBoost · CatBoost · LightGBM · imbalanced-learn · Matplotlib · Seaborn · Streamlit
 
-## ⚠️ Limitations
-
-- Educational project, not for real banking decisions.
-- Model scores are not all calibrated probabilities.
-- Fraud detection is trained on synthetic data.
+> [!NOTE]
+> Educational project. Results are estimates, not real banking decisions. Fraud detection is trained on synthetic data.
 
 ## 🔮 Future work
 
-- Tune thresholds on a separate validation set
-- Add explanations for each prediction
-- Test the fraud model on more realistic data
+- Tune decision thresholds on a separate validation set
+- Explain each prediction
+- Test fraud detection on more realistic data
 
 ---
 
