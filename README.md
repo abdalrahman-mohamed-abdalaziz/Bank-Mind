@@ -52,10 +52,10 @@ flowchart LR
 - **Cleaning:** removed missing values, invalid gender and birth dates, non-positive amounts, and ages outside 18 to 100
 - **Features:** Recency, Frequency, Monetary, Average Balance (Age and Gender are excluded)
 - **Pipeline:** log transform → standard scaling → K-Means
-- **Comparison (20,000-customer sample):** K-Means K=3 (silhouette 0.263, Davies-Bouldin 1.38) and DBSCAN (silhouette 0.308, Davies-Bouldin 2.36, 6 clusters)
+- **Compared:** K-Means and DBSCAN
 - **Segments:** Affluent / High-Balance, Loyal / Active Spenders, Standard / Entry-Level
 
-> Silhouette scores are low, so the segments overlap. Treat them as broad business groups.
+> The segments overlap, so treat them as broad business groups.
 
 ### 🛡️ Fraud Detection
 - **Data:** PaySim synthetic transactions: 6,362,620 rows, 8,213 fraud (0.129%)
@@ -64,20 +64,10 @@ flowchart LR
 - **Threshold:** 0.1107, chosen on validation data using F2
 - **Safety rules:** can only raise the risk level, for near-total drains and unusual cash-in, payment or debit activity
 
-| Test metric | Value |
-|---|:-:|
-| Average Precision | 0.9998 |
-| ROC-AUC | 0.99999 |
-| Precision | 1.000 |
-| Recall | 0.999 |
-| False positives / False negatives | 0 / 1 (of 89,458) |
-
-> These near-perfect scores reflect how separable PaySim is, largely through balance patterns. Real bank data would be much harder.
-
 ### 💳 Credit Scoring
 - **Data:** 30,000 credit card customers with 6 months of repayment history
 - **Cleaning:** removed duplicates, grouped undocumented categories, clipped extreme amounts
-- **Compared:** XGBoost and CatBoost (ROC-AUC 0.774 and 0.776 before clipping)
+- **Compared:** XGBoost and CatBoost
 - **Final:** CatBoost with clipping and scaling, threshold 0.25
 
 ### 🔄 Customer Churn
@@ -86,33 +76,12 @@ flowchart LR
 - **Imbalance:** tried class weights and SMOTE
 - **Final:** XGBoost with `scale_pos_weight=4`, favouring recall, threshold 0.50
 
-| Model (default settings) | Accuracy | F1 (churn) |
-|---|:-:|:-:|
-| LightGBM | 0.866 | 0.636 |
-| XGBoost | 0.864 | 0.635 |
-| CatBoost | 0.865 | 0.633 |
-| Random Forest | 0.858 | 0.613 |
-| Decision Tree | 0.796 | 0.527 |
-| Logistic Regression | 0.833 | 0.492 |
-| KNN | 0.753 | 0.157 |
-
 ### 🏦 Loan Default
 - **Data:** 150,000 borrowers (149,391 after removing duplicates), about 6.7% defaulted
 - **Cleaning:** median imputation, fixed error codes 96/98 and age outliers, capped ratios
 - **Engineered features:** missing-income flag, total late payments
 - **Compared:** Logistic Regression, XGBoost, AdaBoost, undersampling, SMOTE
 - **Final:** class-weighted XGBoost, threshold 0.80
-
-## 📈 Results summary
-
-| Module | ROC-AUC | Precision | Recall | F1 |
-|---|:-:|:-:|:-:|:-:|
-| Fraud Detection | 0.999 | 1.00 | 0.999 | 0.999 |
-| Customer Churn | 0.881 | 0.55 | 0.77 | 0.64 |
-| Loan Default | 0.864 | 0.43 | 0.48 | 0.45 |
-| Credit Scoring | 0.774 | 0.49 | 0.60 | 0.54 |
-
-<sub>Precision, recall and F1 are for the positive class. Credit Scoring and Loan Default thresholds were tuned on the test set, so those figures are optimistic.</sub>
 
 ## 🚀 Quick start
 
