@@ -492,6 +492,10 @@ def credit_predict(raw: pd.DataFrame, bundle: dict):
     return bundle["model"].predict_proba(scaled)[:, 1]
 
 
+PAY_STATUS = {-2: "No card use", -1: "Paid in full", 0: "Paid part of it",
+              1: "1 month late", **{n: f"{n} months late" for n in range(2, 9)}}
+
+
 def credit_page():
     hero("Credit Scoring", "Risk that a credit card customer defaults on the next payment.")
     bundle = get_bundle("credit")
@@ -514,22 +518,23 @@ def credit_page():
                     1: "Married", 2: "Single", 3: "Other"}.get),
             }
             section("Last 6 months")
-            st.caption("Month 1 is the latest. Status: -1 = paid, 0 = partly paid, 1-8 = months late.")
-            history = st.data_editor(
-                pd.DataFrame({"Repayment status": [0] * 6, "Bill amount": [20000] * 6,
-                              "Amount paid": [2000] * 6},
-                             index=[f"Month {i}" for i in range(1, 7)]),
-                key="credit_history",
-            )
+            st.caption("Fill each month using the tabs below.")
+            statuses, bills, payments = [], [], []
+            names = ["Last month"] + [f"{n} months ago" for n in range(2, 7)]
+            for i, tab in enumerate(st.tabs(names)):
+                with tab:
+                    statuses.append(st.selectbox("Did the customer pay?", list(PAY_STATUS), index=2,
+                                                 format_func=PAY_STATUS.get, key=f"status_{i}"))
+                    c1, c2 = st.columns(2)
+                    bills.append(c1.number_input("Bill amount", value=20000, step=1000, key=f"bill_{i}"))
+                    payments.append(c2.number_input("Amount paid", min_value=0, value=2000, step=500,
+                                                    key=f"paid_{i}"))
             submitted = st.form_submit_button("Score customer", type="primary")
         if submitted:
-            if history.isna().any().any() or not history["Repayment status"].between(-2, 8).all():
-                st.error("Fill every cell; repayment status must be between -2 and 8.")
-            else:
-                row.update(zip(PAY_COLS, history["Repayment status"]))
-                row.update(zip(BILL_COLS, history["Bill amount"]))
-                row.update(zip(PAID_COLS, history["Amount paid"]))
-                score_single(row, predict, threshold, "Default score", "High Risk", "Low Risk")
+            row.update(zip(PAY_COLS, statuses))
+            row.update(zip(BILL_COLS, bills))
+            row.update(zip(PAID_COLS, payments))
+            score_single(row, predict, threshold, "Default score", "High Risk", "Low Risk")
 
     with batch:
         batch_scoring("credit", list(bundle["features"]), predict, threshold)
