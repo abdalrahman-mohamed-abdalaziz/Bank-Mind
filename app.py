@@ -737,12 +737,12 @@ ABOUT_EN = {
 
 def about_page():
     hero("About the project", "What each tool does, in plain words.")
-    arabic, english = st.tabs(["بالعربي", "English"])
+    english, arabic = st.tabs(["English", "بالعربي"])
     for tab, content, direction, labels, note in (
-        (arabic, ABOUT_AR, "rtl", ("مثال", "بتدخل", "بتاخد"),
-         "المشروع تعليمي، والنتايج توقعات وليست قرارات بنكية."),
         (english, ABOUT_EN, "ltr", ("Example", "You enter", "You get"),
          "Educational project. Results are estimates, not banking decisions."),
+        (arabic, ABOUT_AR, "rtl", ("مثال", "بتدخل", "بتاخد"),
+         "المشروع تعليمي، والنتايج توقعات وليست قرارات بنكية."),
     ):
         with tab:
             for name, (what, example, inputs, output) in content.items():
