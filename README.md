@@ -8,9 +8,7 @@
   <img src="https://img.shields.io/badge/CatBoost-0A0F1C?style=for-the-badge" alt="CatBoost">
 </p>
 
-<p align="center">
-  <a href="https://bank-mind-gakhih8bxtayyovqvcwswd.streamlit.app/"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-Open_the_app-D4AF37?style=for-the-badge&labelColor=0A0F1C" alt="Live Demo"></a>
-</p>
+<h3 align="center"><a href="https://bank-mind-gakhih8bxtayyovqvcwswd.streamlit.app/">🚀 Live Demo</a></h3>
 
 <p align="center"><b>Five machine learning solutions for banking, in one elegant web app.</b></p>
 
