@@ -698,7 +698,7 @@ ABOUT_AR = {
     "Credit Scoring": (
         "بتتوقع هل صاحب الكارت الائتماني ممكن ميقدرش يسدد الدفعة الجاية.",
         "عميل متأخر في السداد بقاله كذا شهر.",
-        "بيانات العميل، وسجل السداد في آخر 6 شهور.",
+        "بيانات العميل، ولازم تدخل آخر 6 شهور كلهم: دفع ولا لاء، وقيمة الفاتورة، والمبلغ المدفوع.",
         "نسبة الخطر، وهل هي عالية ولا قليلة."),
     "Customer Churn": (
         "بتتوقع هل العميل ممكن يسيب البنك، عشان البنك يلحق يهتم بيه.",
@@ -725,7 +725,7 @@ ABOUT_EN = {
     "Credit Scoring": (
         "Estimates whether a card holder may miss the next payment.",
         "A customer who has been paying late for months.",
-        "Customer details and the last 6 months of payments.",
+        "Customer details, and you must fill in all of the last 6 months: payment status, bill and amount paid.",
         "A risk score, marked high or low."),
     "Customer Churn": (
         "Estimates whether a customer may leave the bank, so the bank can act early.",
