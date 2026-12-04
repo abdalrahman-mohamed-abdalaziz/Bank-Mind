@@ -71,7 +71,7 @@ section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] * {c
 .card .icon {font-size:2rem;}
 .card b {display:block; color:#F3E5B5; font-size:1.15rem; margin:8px 0 4px;}
 .card span {color:#B9C0D0; font-size:.95rem;}
-.card ul {margin:12px 0 0; padding-left:18px; color:#EDE9DF; font-size:.9rem;}
+.card ul {margin:12px 0 0; padding-inline-start:18px; color:#EDE9DF; font-size:.9rem;}
 .card em {color:#D4AF37; font-style:normal; font-weight:600;}
 </style>
 """
@@ -667,36 +667,95 @@ def go_to(page: str):
     st.session_state["page"] = page
 
 
-DETAILS = {  # name: (what you enter, what you get, model behind it)
-    "Customer Segmentation": ("Recency, number of transactions, total spent, average balance",
-                              "The customer group", "K-Means clustering"),
-    "Fraud Detection": ("Transaction type, amount, hour and balances",
-                        "Low, Medium or High risk", "Machine learning classifier plus safety rules"),
-    "Credit Scoring": ("Customer profile and the last 6 months of card payments",
-                       "Risk of defaulting on the next payment", "CatBoost"),
-    "Customer Churn": ("Personal and account details",
-                       "Whether the customer is likely to leave", "XGBoost"),
-    "Loan Default": ("Income, debts, credit lines and late payments",
-                     "Risk of serious delinquency within two years", "XGBoost"),
+def home_page():
+    hero("Welcome to BankMind AI", "Smart tools that help a bank understand its customers and spot risk.")
+    columns = st.columns(2)
+    for i, (name, (icon, text, _)) in enumerate(MODULES.items()):
+        with columns[i % 2]:
+            st.markdown(f'<div class="card"><div class="icon">{icon}</div><b>{name}</b>'
+                        f'<span>{text}</span></div>', unsafe_allow_html=True)
+            st.button(f"Open {name}", key=f"open_{i}", on_click=go_to, args=(name,),
+                      use_container_width=True)
+
+
+# name: (what it does, example, what you enter, what you get)
+ABOUT_AR = {
+    "Customer Segmentation": (
+        "بتقسم العملاء لمجموعات حسب تعاملهم مع البنك، عشان كل مجموعة يتقدملها العرض المناسب.",
+        "عميل بيستخدم حسابه كتير وبيصرف مبالغ كبيرة غير عميل نادراً ما بيستخدمه.",
+        "آخر مرة استخدم حسابه من كام يوم، وعمل كام معاملة، وصرف كام، ومتوسط رصيده.",
+        "اسم المجموعة اللي العميل تبعها."),
+    "Fraud Detection": (
+        "بتفحص العملية البنكية وتقول هل شكلها مريب.",
+        "تحويل كل رصيد الحساب مرة واحدة الساعة 3 الفجر.",
+        "نوع العملية، والمبلغ، والساعة، ورصيد المرسل والمستلم.",
+        "درجة الخطر: قليلة أو متوسطة أو عالية."),
+    "Credit Scoring": (
+        "بتتوقع هل صاحب الكارت الائتماني ممكن ميقدرش يسدد الدفعة الجاية.",
+        "عميل متأخر في السداد بقاله كذا شهر.",
+        "بيانات العميل، وسجل السداد في آخر 6 شهور.",
+        "نسبة الخطر، وهل هي عالية ولا قليلة."),
+    "Customer Churn": (
+        "بتتوقع هل العميل ممكن يسيب البنك، عشان البنك يلحق يهتم بيه.",
+        "عميل بطل يستخدم خدمات البنك.",
+        "سنه وبلده، وبيانات حسابه ورصيده.",
+        "هل غالباً هيكمل ولا هيمشي."),
+    "Loan Default": (
+        "بتتوقع هل اللي طالب قرض ممكن يتعثر جامد في السداد خلال سنتين.",
+        "شخص عليه ديون كتير بالنسبة لدخله واتأخر قبل كده.",
+        "السن، والدخل، والديون، وعدد مرات التأخير.",
+        "نسبة الخطر، وهل هي عالية ولا قليلة."),
+}
+ABOUT_EN = {
+    "Customer Segmentation": (
+        "Groups customers by how they use the bank, so each group can get suitable offers.",
+        "A frequent big spender differs from someone who rarely uses the account.",
+        "Days since last use, number of transactions, amount spent and average balance.",
+        "The group the customer belongs to."),
+    "Fraud Detection": (
+        "Checks whether a bank transaction looks suspicious.",
+        "Moving the whole balance at once at 3 a.m.",
+        "Transaction type, amount, hour, and both balances.",
+        "Low, medium or high risk."),
+    "Credit Scoring": (
+        "Estimates whether a card holder may miss the next payment.",
+        "A customer who has been paying late for months.",
+        "Customer details and the last 6 months of payments.",
+        "A risk score, marked high or low."),
+    "Customer Churn": (
+        "Estimates whether a customer may leave the bank, so the bank can act early.",
+        "A customer who stopped using the bank's services.",
+        "Age, country, account details and balance.",
+        "Likely to stay or likely to leave."),
+    "Loan Default": (
+        "Estimates whether a borrower may fall seriously behind within two years.",
+        "High debts compared with income, and earlier late payments.",
+        "Age, income, debts and number of late payments.",
+        "A risk score, marked high or low."),
 }
 
 
-def home_page():
-    hero("Welcome to BankMind AI", "Five machine learning tools that help understand customers and manage banking risk.")
-    section("How to use it")
-    st.markdown("Pick a tool, fill in the customer details, then read the result. "
-                "Most tools also accept a CSV file to score many customers at once.")
-    section("The models")
-    for i, (name, (icon, text, _)) in enumerate(MODULES.items()):
-        inputs, output, model = DETAILS[name]
-        st.markdown(f'<div class="card"><div class="icon">{icon}</div><b>{name}</b><span>{text}</span>'
-                    f'<ul><li><em>You enter:</em> {inputs}</li><li><em>You get:</em> {output}</li>'
-                    f'<li><em>Model:</em> {model}</li></ul></div>', unsafe_allow_html=True)
-        st.button(f"Try {name}", key=f"open_{i}", on_click=go_to, args=(name,))
+def about_page():
+    hero("About the project", "What each tool does, in plain words.")
+    arabic, english = st.tabs(["بالعربي", "English"])
+    for tab, content, direction, labels, note in (
+        (arabic, ABOUT_AR, "rtl", ("مثال", "بتدخل", "بتاخد"),
+         "المشروع تعليمي، والنتايج توقعات وليست قرارات بنكية."),
+        (english, ABOUT_EN, "ltr", ("Example", "You enter", "You get"),
+         "Educational project. Results are estimates, not banking decisions."),
+    ):
+        with tab:
+            for name, (what, example, inputs, output) in content.items():
+                items = "".join(f"<li><em>{label}:</em> {value}</li>"
+                                for label, value in zip(labels, (example, inputs, output)))
+                st.markdown(f'<div class="card" dir="{direction}"><div class="icon">{MODULES[name][0]}</div>'
+                            f'<b>{name}</b><span>{what}</span><ul>{items}</ul></div>',
+                            unsafe_allow_html=True)
+            st.caption(note)
 
 
-PAGES = {"Home": home_page, **{name: item[2] for name, item in MODULES.items()}}
-ICONS = {"Home": "🏠", **{name: item[0] for name, item in MODULES.items()}}
+PAGES = {"Home": home_page, "About": about_page, **{name: item[2] for name, item in MODULES.items()}}
+ICONS = {"Home": "🏠", "About": "ℹ️", **{name: item[0] for name, item in MODULES.items()}}
 
 st.markdown(STYLE, unsafe_allow_html=True)
 for model_path in PATHS.values():
