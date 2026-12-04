@@ -54,6 +54,25 @@ div[data-testid="stForm"] {padding:26px;}
 .section {color:#D4AF37; font-weight:600; font-size:1rem; margin:10px 0 2px;
   padding-bottom:6px; border-bottom:1px solid rgba(212,175,55,.2);}
 div[data-testid="stFormSubmitButton"] button {width:100%;}
+@keyframes rise {from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+.hero {animation:rise .7s ease both;}
+section[data-testid="stSidebar"] .stButton button {width:100%; justify-content:flex-start;
+  padding:.75rem 1rem; border-radius:12px; background:rgba(18,26,46,.7) !important;
+  border:1px solid rgba(212,175,55,.18) !important;}
+section[data-testid="stSidebar"] .stButton button * {color:#EDE9DF !important;}
+section[data-testid="stSidebar"] .stButton button:hover {transform:translateX(5px); border-color:#D4AF37 !important;}
+section[data-testid="stSidebar"] .stButton button[kind="primary"],
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
+  background:linear-gradient(135deg,#F3D77A,#B8902A) !important;}
+section[data-testid="stSidebar"] .stButton button[kind="primary"] *,
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] * {color:#0A0F1C !important;}
+.card {height:170px; padding:22px; border-radius:18px; margin-bottom:8px;
+  background:linear-gradient(150deg, rgba(212,175,55,.12), rgba(18,26,46,.9) 55%);
+  border:1px solid rgba(212,175,55,.28); animation:rise .7s ease both; transition:.25s;}
+.card:hover {transform:translateY(-6px); border-color:#F3D77A; box-shadow:0 16px 34px rgba(212,175,55,.18);}
+.card .icon {font-size:2rem;}
+.card b {display:block; color:#F3E5B5; font-size:1.15rem; margin:8px 0 4px;}
+.card span {color:#B9C0D0; font-size:.9rem;}
 </style>
 """
 
@@ -634,17 +653,39 @@ def loan_page():
                       optional_blank=("MonthlyIncome", "NumberOfDependents"))
 
 
-# ---------------------------------------------------------------- Navigation
-PAGES = {
-    "Customer Segmentation": segmentation_page,
-    "Fraud Detection": fraud_page,
-    "Credit Scoring": credit_page,
-    "Customer Churn": churn_page,
-    "Loan Default": loan_page,
+# ---------------------------------------------------------------- Home and navigation
+MODULES = {
+    "Customer Segmentation": ("👥", "Discover which group each customer belongs to.", segmentation_page),
+    "Fraud Detection": ("🛡️", "Check whether a transaction looks suspicious.", fraud_page),
+    "Credit Scoring": ("💳", "Estimate card payment default risk.", credit_page),
+    "Customer Churn": ("🔄", "Spot customers who may leave the bank.", churn_page),
+    "Loan Default": ("🏦", "Assess two-year delinquency risk.", loan_page),
 }
+
+
+def go_to(page: str):
+    st.session_state["page"] = page
+
+
+def home_page():
+    hero("Smarter banking decisions", "Five machine learning tools in one place. Pick one to begin.")
+    columns = st.columns(2)
+    for i, (name, (icon, text, _)) in enumerate(MODULES.items()):
+        with columns[i % 2]:
+            st.markdown(f'<div class="card" style="animation-delay:{i * 0.12}s"><div class="icon">{icon}</div>'
+                        f'<b>{name}</b><span>{text}</span></div>', unsafe_allow_html=True)
+            st.button(f"Open {name}", key=f"open_{i}", on_click=go_to, args=(name,),
+                      use_container_width=True)
+
+
+PAGES = {"Home": home_page, **{name: item[2] for name, item in MODULES.items()}}
+ICONS = {"Home": "🏠", **{name: item[0] for name, item in MODULES.items()}}
 
 st.markdown(STYLE, unsafe_allow_html=True)
 st.sidebar.title("🏦 BankMind AI")
+choice = st.session_state.get("page", "Home")
+for name in PAGES:
+    st.sidebar.button(f"{ICONS[name]}  {name}", key=f"nav_{name}", on_click=go_to, args=(name,),
+                      type="primary" if name == choice else "secondary", use_container_width=True)
 st.sidebar.caption("Educational project. Results are estimates, not banking decisions.")
-choice = st.sidebar.radio("Module", list(PAGES))
 PAGES[choice]()
